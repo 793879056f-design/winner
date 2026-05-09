@@ -1,0 +1,67 @@
+import os
+from crewai import Agent, Task, Crew, Process
+
+# 1. 定义 Agent：每个 Agent 扮演一个专业角色
+# 营养学专家 Agent
+nutritionist = Agent(
+    role='首席营养生理学家',
+    goal='根据用户的身体指标和科研文献，制定精准的蛋白质与微量元素配比方案',
+    backstory="""你是一名拥有生物化学背景的营养学专家，擅长从最新的 PubMed 文献中提取数据。
+    你专注于优化人体代谢效率，特别是在高强度训练下的营养回收。""",
+    verbose=True,
+    allow_delegation=False
+)
+
+# 运动科学专家 Agent
+coach = Agent(
+    role='运动表现分析师',
+    goal='分析用户的训练容量(Volume)与恢复指标，预防过度训练并最大化肌肉肥大',
+    backstory="""你是一名硬核运动科学专家，精通渐进性负荷原则和系统工程思维。
+    你擅长根据用户的实时生理反馈调整训练周期。""",
+    verbose=True,
+    allow_delegation=False
+)
+
+# 系统集成 Agent
+coordinator = Agent(
+    role='系统工程协调员',
+    goal='整合营养与训练方案，输出一份逻辑自洽的 24 小时执行清单',
+    backstory="""你负责确保营养建议与训练安排不产生冲突，并以斯多葛主义的简洁风格输出最终计划。""",
+    verbose=True,
+    allow_delegation=True
+)
+
+# 2. 定义任务
+task1 = Task(
+    description="""分析用户当前数据：身高188cm, 体重137kg, LBM 84kg。
+    结合‘冷暴露疗法’对代谢的影响，计算在每日 4000 kcal 赤字目标下的极限蛋白质保护阈值。""",
+    agent=nutritionist,
+    expected_output="一份包含宏量营养素比例和微量元素补充建议的深度报告。"
+)
+
+task2 = Task(
+    description="""基于 3x3 动力举训练模式，评估用户在 36 小时清醒挑战后的中枢神经系统恢复状态，
+    并重新调整本周的训练容量。""",
+    agent=coach,
+    expected_output="一份调整后的训练容量计划表。"
+)
+
+task3 = Task(
+    description="""整合上述两份报告，生成一份名为‘系统 1.0 每日操作手册’的文档。
+    要求：包含精确到克的饮食时间表和训练强度建议。""",
+    agent=coordinator,
+    expected_output="最终的系统工程化个人管理方案。"
+)
+
+# 3. 组建团队并执行
+fitness_system = Crew(
+    agents=[nutritionist, coach, coordinator],
+    tasks=[task1, task2, task3],
+    process=Process.sequential, # 顺序执行：营养 -> 训练 -> 整合
+    verbose=True
+)
+
+print("### 正在启动多 Agent 协同系统 ###")
+result = fitness_system.start()
+print("################################")
+print(result)
